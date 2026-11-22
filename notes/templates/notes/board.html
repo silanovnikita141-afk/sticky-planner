@@ -1,0 +1,189 @@
+{% extends "notes/base.html" %}
+
+{% block title %}Доска стикеров — Листик{% endblock %}
+
+{% block content %}
+<section class="board-hero">
+    <div class="hero-copy">
+        <h1>Доска задач со стикерами</h1>
+        <p>Приклеивайте листики, раскладывайте их по группам и быстро находите нужное через поиск.</p>
+    </div>
+
+    <div class="stats-row" aria-label="Статистика задач">
+        <div class="stat-pill">
+            <span class="stat-value">{{ stats.total }}</span>
+            <span class="stat-label">Всего</span>
+        </div>
+        <div class="stat-pill">
+            <span class="stat-value">{{ stats.active }}</span>
+            <span class="stat-label">В работе</span>
+        </div>
+        <div class="stat-pill">
+            <span class="stat-value">{{ stats.completed }}</span>
+            <span class="stat-label">Выполнено</span>
+        </div>
+        <div class="stat-pill">
+            <span class="stat-value">{{ stats.pinned }}</span>
+            <span class="stat-label">Закреплено</span>
+        </div>
+    </div>
+</section>
+
+<section class="filter-panel" aria-label="Поиск и фильтрация стикеров">
+    <form method="get" action="{% url 'notes:board' %}" class="filter-form">
+        <input type="hidden" name="view" value="{{ view_mode }}">
+
+        <div class="filter-search">
+            <label for="search-q" class="sr-only">Поиск стикеров</label>
+            <input
+                type="search"
+                id="search-q"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Поиск по заголовку, тексту или группе..."
+                class="form-input"
+            >
+        </div>
+
+        <div class="filter-controls">
+            <select name="group" class="form-select" aria-label="Фильтр по группе">
+                <option value="">Все группы</option>
+                <option value="none" {% if group_filter == "none" %}selected{% endif %}>Без группы</option>
+                {% for g in groups %}
+                    <option value="{{ g.id }}" {% if selected_group_id == g.id %}selected{% endif %}>
+                        {{ g.name }} ({{ g.total_notes }})
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="color" class="form-select" aria-label="Фильтр по цвету">
+                <option value="">Любой цвет</option>
+                {% for value, label in color_choices %}
+                    <option value="{{ value }}" {% if color_filter == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="priority" class="form-select" aria-label="Фильтр по приоритету">
+                <option value="">Любой приоритет</option>
+                {% for value, label in priority_choices %}
+                    <option value="{{ value }}" {% if priority_filter == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="status" class="form-select" aria-label="Фильтр по статусу">
+                <option value="">Все статусы</option>
+                <option value="active" {% if status_filter == "active" %}selected{% endif %}>Только в работе</option>
+                <option value="completed" {% if status_filter == "completed" %}selected{% endif %}>Выполненные</option>
+                <option value="pinned" {% if status_filter == "pinned" %}selected{% endif %}>Закреплённые</option>
+            </select>
+
+            <button type="submit" class="btn btn-primary">Найти</button>
+
+            {% if has_active_filters %}
+                <a href="{% url 'notes:board' %}?view={{ view_mode }}" class="btn btn-ghost">Сбросить</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <div class="view-switcher">
+        <span class="view-label">Отображение:</span>
+        <a href="?view=grouped{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if group_filter %}&group={{ group_filter }}{% endif %}{% if color_filter %}&color={{ color_filter }}{% endif %}{% if priority_filter %}&priority={{ priority_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="switch-btn {% if view_mode == 'grouped' %}is-active{% endif %}">
+            По группам
+        </a>
+        <a href="?view=grid{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if group_filter %}&group={{ group_filter }}{% endif %}{% if color_filter %}&color={{ color_filter }}{% endif %}{% if priority_filter %}&priority={{ priority_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="switch-btn {% if view_mode == 'grid' %}is-active{% endif %}">
+            Общая стена ({{ notes|length }})
+        </a>
+    </div>
+</section>
+
+{% if view_mode == "grid" %}
+    {% if notes %}
+        <section class="sticky-grid" aria-label="Стикеры на общей доске">
+            {% for note in notes %}
+                {% include "notes/includes/note_card.html" %}
+            {% endfor %}
+        </section>
+    {% else %}
+        <section class="empty-state">
+            <h2>Стикеры не найдены</h2>
+            {% if has_active_filters %}
+                <p>По выбранным фильтрам ничего не нашлось. Попробуйте изменить запрос или сбросить фильтры.</p>
+                <a href="{% url 'notes:board' %}" class="btn btn-secondary">Сбросить фильтры</a>
+            {% else %}
+                <p>На доске пока нет ни одного листика. Приклейте первый стикер!</p>
+                <a href="{% url 'notes:note_create' %}" class="btn btn-primary">+ Создать первый стикер</a>
+            {% endif %}
+        </section>
+    {% endif %}
+{% else %}
+    {% if grouped_sections or ungrouped_notes %}
+        <div class="groups-stack">
+            {% for section in grouped_sections %}
+                <section class="group-lane accent-border-{{ section.group.accent_color }}">
+                    <div class="lane-header">
+                        <div class="lane-title-wrap">
+                            <span class="lane-dot accent-{{ section.group.accent_color }}"></span>
+                            <h2>
+                                <a href="{% url 'notes:group_detail' section.group.pk %}">{{ section.group.name }}</a>
+                            </h2>
+                            <span class="lane-count">{{ section.notes|length }}</span>
+                        </div>
+                        <div class="lane-actions">
+                            <a href="{% url 'notes:note_create' %}?group={{ section.group.pk }}" class="btn btn-small btn-secondary">+ Стикер сюда</a>
+                            <a href="{% url 'notes:group_update' section.group.pk %}" class="btn btn-small btn-ghost">Настроить</a>
+                        </div>
+                    </div>
+
+                    {% if section.group.description %}
+                        <p class="lane-description">{{ section.group.description }}</p>
+                    {% endif %}
+
+                    {% if section.notes %}
+                        <div class="sticky-grid">
+                            {% for note in section.notes %}
+                                {% include "notes/includes/note_card.html" %}
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="lane-empty">В этой группе пока нет стикеров.</p>
+                    {% endif %}
+                </section>
+            {% endfor %}
+
+            {% if ungrouped_notes %}
+                <section class="group-lane accent-border-slate">
+                    <div class="lane-header">
+                        <div class="lane-title-wrap">
+                            <span class="lane-dot accent-slate"></span>
+                            <h2>Без группы</h2>
+                            <span class="lane-count">{{ ungrouped_notes|length }}</span>
+                        </div>
+                        <div class="lane-actions">
+                            <a href="{% url 'notes:note_create' %}" class="btn btn-small btn-secondary">+ Новый стикер</a>
+                        </div>
+                    </div>
+                    <div class="sticky-grid">
+                        {% for note in ungrouped_notes %}
+                            {% include "notes/includes/note_card.html" %}
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+        </div>
+    {% else %}
+        <section class="empty-state">
+            <h2>Доска пока пуста</h2>
+            {% if has_active_filters %}
+                <p>По вашему запросу ничего не найдено.</p>
+                <a href="{% url 'notes:board' %}" class="btn btn-secondary">Сбросить фильтры</a>
+            {% else %}
+                <p>Создайте первую группу или сразу приклейте стикер на доску.</p>
+                <div class="empty-actions">
+                    <a href="{% url 'notes:group_create' %}" class="btn btn-secondary">+ Создать группу</a>
+                    <a href="{% url 'notes:note_create' %}" class="btn btn-primary">+ Новый стикер</a>
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endif %}
+{% endblock %}

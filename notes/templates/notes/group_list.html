@@ -1,0 +1,62 @@
+{% extends "notes/base.html" %}
+
+{% block title %}Группы стикеров — Листик{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <h1>Группы стикеров</h1>
+        <p>Создавайте тематические группы, задавайте им названия и порядок на доске.</p>
+    </div>
+    <a href="{% url 'notes:group_create' %}" class="btn btn-primary">+ Новая группа</a>
+</section>
+
+{% if groups %}
+    <div class="groups-grid">
+        {% for group in groups %}
+            <article class="group-card accent-border-{{ group.accent_color }}">
+                <div class="group-card-head">
+                    <span class="lane-dot accent-{{ group.accent_color }}"></span>
+                    <h2>
+                        <a href="{% url 'notes:group_detail' group.pk %}">{{ group.name }}</a>
+                    </h2>
+                </div>
+
+                <p class="group-card-desc">
+                    {% if group.description %}
+                        {{ group.description }}
+                    {% else %}
+                        Описание пока не добавлено.
+                    {% endif %}
+                </p>
+
+                <div class="group-card-stats">
+                    <span>Всего: <strong>{{ group.total_notes }}</strong></span>
+                    <span>В работе: <strong>{{ group.active_notes }}</strong></span>
+                    <span>Готово: <strong>{{ group.completed_notes }}</strong></span>
+                </div>
+
+                <div class="group-card-actions">
+                    <a href="{% url 'notes:group_detail' group.pk %}" class="btn btn-small btn-secondary">Открыть</a>
+                    <a href="{% url 'notes:note_create' %}?group={{ group.pk }}" class="btn btn-small btn-ghost">+ Стикер</a>
+                    <a href="{% url 'notes:group_update' group.pk %}" class="btn btn-small btn-ghost">Изменить</a>
+                    <a href="{% url 'notes:group_delete' group.pk %}" class="btn btn-small btn-ghost text-danger">Удалить</a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <section class="empty-state">
+        <h2>Групп пока нет</h2>
+        <p>Создайте первую группу — например, «Учёба», «Работа» или «Покупки».</p>
+        <a href="{% url 'notes:group_create' %}" class="btn btn-primary">+ Создать группу</a>
+    </section>
+{% endif %}
+
+{% if ungrouped_count %}
+    <div class="info-banner">
+        <span>Стикеров без группы на доске: <strong>{{ ungrouped_count }}</strong></span>
+        <a href="{% url 'notes:board' %}?group=none" class="btn btn-small btn-secondary">Показать их</a>
+    </div>
+{% endif %}
+{% endblock %}

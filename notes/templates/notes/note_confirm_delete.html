@@ -1,0 +1,21 @@
+{% extends "notes/base.html" %}
+
+{% block title %}Удалить стикер — Листик{% endblock %}
+
+{% block content %}
+<section class="confirm-card">
+    <h1>Удалить стикер?</h1>
+    <p>Вы собираетесь удалить стикер <strong>«{{ note.title }}»</strong>. Это действие нельзя отменить.</p>
+
+    <div class="confirm-preview sticky-{{ note.color }}">
+        <strong>{{ note.title }}</strong>
+        <p>{{ note.content|truncatechars:180 }}</p>
+    </div>
+
+    <form method="post" class="form-actions">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Да, удалить стикер</button>
+        <a href="{% url 'notes:note_detail' note.pk %}" class="btn btn-ghost">Отмена</a>
+    </form>
+</section>
+{% endblock %}

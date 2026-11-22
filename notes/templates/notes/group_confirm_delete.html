@@ -1,0 +1,23 @@
+{% extends "notes/base.html" %}
+
+{% block title %}Удалить группу — Листик{% endblock %}
+
+{% block content %}
+<section class="confirm-card">
+    <h1>Удалить группу «{{ group.name }}»?</h1>
+    <p>
+        {% if notes_count %}
+            В этой группе сейчас <strong>{{ notes_count }}</strong> стикер(ов).
+            Сами стикеры <strong>не удалятся</strong> — они автоматически перейдут в раздел «Без группы».
+        {% else %}
+            В этой группе пока нет стикеров. После удаления восстановить её будет нельзя.
+        {% endif %}
+    </p>
+
+    <form method="post" class="form-actions">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Да, удалить группу</button>
+        <a href="{% url 'notes:group_detail' group.pk %}" class="btn btn-ghost">Отмена</a>
+    </form>
+</section>
+{% endblock %}

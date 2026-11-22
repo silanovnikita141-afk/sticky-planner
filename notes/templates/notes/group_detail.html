@@ -1,0 +1,73 @@
+{% extends "notes/base.html" %}
+
+{% block title %}{{ group.name }} — Листик{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'notes:board' %}">Доска</a>
+    <span>/</span>
+    <a href="{% url 'notes:group_list' %}">Группы</a>
+    <span>/</span>
+    <span>{{ group.name }}</span>
+</div>
+
+<section class="group-hero accent-border-{{ group.accent_color }}">
+    <div class="group-hero-copy">
+        <div class="lane-title-wrap">
+            <span class="lane-dot accent-{{ group.accent_color }}"></span>
+            <h1>{{ group.name }}</h1>
+        </div>
+        {% if group.description %}
+            <p>{{ group.description }}</p>
+        {% endif %}
+    </div>
+
+    <div class="group-hero-actions">
+        <a href="{% url 'notes:note_create' %}?group={{ group.pk }}" class="btn btn-primary">+ Стикер в группу</a>
+        <a href="{% url 'notes:group_update' group.pk %}" class="btn btn-secondary">Редактировать</a>
+        <a href="{% url 'notes:group_delete' group.pk %}" class="btn btn-danger">Удалить</a>
+    </div>
+</section>
+
+<section class="filter-panel">
+    <form method="get" action="{% url 'notes:group_detail' group.pk %}" class="filter-form">
+        <div class="filter-search">
+            <label for="group-search-q" class="sr-only">Поиск в группе</label>
+            <input
+                type="search"
+                id="group-search-q"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Поиск внутри группы «{{ group.name }}»..."
+                class="form-input"
+            >
+        </div>
+
+        <div class="filter-controls">
+            <select name="status" class="form-select" aria-label="Статус">
+                <option value="">Все задачи</option>
+                <option value="active" {% if status_filter == "active" %}selected{% endif %}>В работе</option>
+                <option value="completed" {% if status_filter == "completed" %}selected{% endif %}>Выполненные</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Найти</button>
+            {% if search_query or status_filter %}
+                <a href="{% url 'notes:group_detail' group.pk %}" class="btn btn-ghost">Сбросить</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+
+{% if notes %}
+    <section class="sticky-grid">
+        {% for note in notes %}
+            {% include "notes/includes/note_card.html" %}
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state">
+        <h2>В этой группе пока пусто</h2>
+        <p>Добавьте новый стикер прямо в группу «{{ group.name }}».</p>
+        <a href="{% url 'notes:note_create' %}?group={{ group.pk }}" class="btn btn-primary">+ Добавить стикер</a>
+    </section>
+{% endif %}
+{% endblock %}

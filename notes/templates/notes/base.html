@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Листик — планировщик задач со стикерами{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'notes/css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{% url 'notes:board' %}" class="brand">
+                <span class="brand-sticker" aria-hidden="true"></span>
+                <span class="brand-text">
+                    <strong>Листик</strong>
+                    <small>доска стикеров</small>
+                </span>
+            </a>
+
+            <nav class="main-nav" aria-label="Основная навигация">
+                <a href="{% url 'notes:board' %}" class="nav-link {% if request.resolver_match.url_name == 'board' %}is-active{% endif %}">
+                    Доска
+                </a>
+                <a href="{% url 'notes:group_list' %}" class="nav-link {% if 'group' in request.resolver_match.url_name %}is-active{% endif %}">
+                    Группы
+                </a>
+            </nav>
+
+            <div class="header-actions">
+                <a href="{% url 'notes:group_create' %}" class="btn btn-secondary">+ Группа</a>
+                <a href="{% url 'notes:note_create' %}" class="btn btn-primary">+ Новый стикер</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container page-content">
+        {% if messages %}
+            <div class="messages-stack" role="status" aria-live="polite">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>Листик — планировщик задач со стикерами на Python &amp; Django</span>
+            <a href="/admin/" class="footer-link">Админ-панель</a>
+        </div>
+    </footer>
+</body>
+</html>

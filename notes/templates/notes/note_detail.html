@@ -1,0 +1,120 @@
+{% extends "notes/base.html" %}
+
+{% block title %}{{ note.title }} — Листик{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'notes:board' %}">Доска</a>
+    <span>/</span>
+    {% if note.group %}
+        <a href="{% url 'notes:group_detail' note.group.pk %}">{{ note.group.name }}</a>
+        <span>/</span>
+    {% endif %}
+    <span>{{ note.title }}</span>
+</div>
+
+<article class="detail-sheet sticky-{{ note.color }} {% if note.is_completed %}is-completed{% endif %}">
+    <div class="sticky-tape sticky-tape-lg" aria-hidden="true"></div>
+
+    <div class="detail-header">
+        <div class="sticky-badges">
+            <span class="badge priority-{{ note.priority }}">Приоритет: {{ note.get_priority_display }}</span>
+            <span class="badge badge-color">Цвет: {{ note.get_color_display }}</span>
+            {% if note.is_pinned %}
+                <span class="badge badge-pin">Закреплён</span>
+            {% endif %}
+            {% if note.is_completed %}
+                <span class="badge badge-done">Выполнено</span>
+            {% else %}
+                <span class="badge badge-active">В работе</span>
+            {% endif %}
+        </div>
+
+        <h1 class="detail-title">{{ note.title }}</h1>
+    </div>
+
+    <div class="detail-body">
+        {{ note.content|linebreaks }}
+    </div>
+
+    <dl class="detail-meta-grid">
+        <div class="detail-meta-item">
+            <dt>Группа</dt>
+            <dd>
+                {% if note.group %}
+                    <a href="{% url 'notes:group_detail' note.group.pk %}" class="meta-chip accent-{{ note.group.accent_color }}">
+                        {{ note.group.name }}
+                    </a>
+                {% else %}
+                    <span class="meta-chip meta-chip-muted">Без группы</span>
+                {% endif %}
+            </dd>
+        </div>
+
+        <div class="detail-meta-item">
+            <dt>Срок выполнения</dt>
+            <dd>
+                {% if note.due_date %}
+                    <span class="{% if note.is_overdue %}text-danger{% endif %}">
+                        {{ note.due_date|date:"d.m.Y" }}
+                        {% if note.is_overdue %}(просрочено){% endif %}
+                    </span>
+                {% else %}
+                    Не задан
+                {% endif %}
+            </dd>
+        </div>
+
+        <div class="detail-meta-item">
+            <dt>Создан</dt>
+            <dd>{{ note.created_at|date:"d.m.Y H:i" }}</dd>
+        </div>
+
+        <div class="detail-meta-item">
+            <dt>Обновлён</dt>
+            <dd>{{ note.updated_at|date:"d.m.Y H:i" }}</dd>
+        </div>
+    </dl>
+
+    <div class="detail-toolbar">
+        <div class="toolbar-group">
+            <form method="post" action="{% url 'notes:note_toggle_complete' note.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="btn btn-primary">
+                    {% if note.is_completed %}Вернуть в работу{% else %}Отметить выполненным{% endif %}
+                </button>
+            </form>
+
+            <form method="post" action="{% url 'notes:note_toggle_pin' note.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="btn btn-secondary">
+                    {% if note.is_pinned %}Открепить{% else %}Закрепить сверху{% endif %}
+                </button>
+            </form>
+        </div>
+
+        <form method="post" action="{% url 'notes:note_move_group' note.pk %}" class="move-group-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <label for="move-group-select" class="move-label">Перенести в группу:</label>
+            <select id="move-group-select" name="group_id" class="form-select">
+                <option value="">— Без группы —</option>
+                {% for g in all_groups %}
+                    <option value="{{ g.id }}" {% if note.group_id == g.id %}selected{% endif %}>{{ g.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-secondary">Перенести</button>
+        </form>
+    </div>
+
+    <div class="detail-footer">
+        <a href="{% url 'notes:board' %}" class="btn btn-ghost">← Назад на доску</a>
+        <div class="toolbar-group">
+            <a href="{% url 'notes:note_update' note.pk %}" class="btn btn-secondary">Редактировать</a>
+            <a href="{% url 'notes:note_delete' note.pk %}" class="btn btn-danger">Удалить стикер</a>
+        </div>
+    </div>
+</article>
+{% endblock %}

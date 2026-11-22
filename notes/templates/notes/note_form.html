@@ -1,0 +1,101 @@
+{% extends "notes/base.html" %}
+
+{% block title %}{{ page_title }} — Листик{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'notes:board' %}">Доска</a>
+    <span>/</span>
+    <span>{{ page_title }}</span>
+</div>
+
+<section class="form-card">
+    <h1>{{ page_title }}</h1>
+    <p class="form-subtitle">Заполните поля стикера. Все данные проверяются на сервере перед сохранением.</p>
+
+    <form method="post" novalidate class="styled-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-error">
+                {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="form-field {% if form.title.errors %}has-error{% endif %}">
+            <label for="{{ form.title.id_for_label }}">{{ form.title.label }} *</label>
+            {{ form.title }}
+            {% for error in form.title.errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-field {% if form.content.errors %}has-error{% endif %}">
+            <label for="{{ form.content.id_for_label }}">{{ form.content.label }} *</label>
+            {{ form.content }}
+            {% for error in form.content.errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-row-2">
+            <div class="form-field {% if form.group.errors %}has-error{% endif %}">
+                <label for="{{ form.group.id_for_label }}">{{ form.group.label }}</label>
+                {{ form.group }}
+                {% for error in form.group.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-field {% if form.color.errors %}has-error{% endif %}">
+                <label for="{{ form.color.id_for_label }}">{{ form.color.label }}</label>
+                {{ form.color }}
+                {% for error in form.color.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-row-2">
+            <div class="form-field {% if form.priority.errors %}has-error{% endif %}">
+                <label for="{{ form.priority.id_for_label }}">{{ form.priority.label }}</label>
+                {{ form.priority }}
+                {% for error in form.priority.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-field {% if form.due_date.errors %}has-error{% endif %}">
+                <label for="{{ form.due_date.id_for_label }}">{{ form.due_date.label }}</label>
+                {{ form.due_date }}
+                {% for error in form.due_date.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="checkbox-row">
+            <label class="checkbox-label">
+                {{ form.is_pinned }}
+                <span>Закрепить стикер сверху доски</span>
+            </label>
+
+            <label class="checkbox-label">
+                {{ form.is_completed }}
+                <span>Задача уже выполнена</span>
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+            {% if is_edit and note %}
+                <a href="{% url 'notes:note_detail' note.pk %}" class="btn btn-ghost">Отмена</a>
+            {% else %}
+                <a href="{% url 'notes:board' %}" class="btn btn-ghost">Отмена</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+{% endblock %}

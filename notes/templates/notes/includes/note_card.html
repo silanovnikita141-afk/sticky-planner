@@ -1,0 +1,60 @@
+<article class="sticky-card sticky-{{ note.color }} {% if note.is_completed %}is-completed{% endif %} {% if note.is_pinned %}is-pinned{% endif %}">
+    <div class="sticky-tape" aria-hidden="true"></div>
+
+    <div class="sticky-top">
+        <div class="sticky-badges">
+            <span class="badge priority-{{ note.priority }}">{{ note.get_priority_display }}</span>
+            {% if note.is_pinned %}
+                <span class="badge badge-pin" title="Закреплённый стикер">Закреплён</span>
+            {% endif %}
+            {% if note.is_completed %}
+                <span class="badge badge-done">Готово</span>
+            {% endif %}
+        </div>
+
+        <div class="sticky-quick-actions">
+            <form method="post" action="{% url 'notes:note_toggle_pin' note.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="icon-btn" title="{% if note.is_pinned %}Открепить{% else %}Закрепить сверху{% endif %}">
+                    {% if note.is_pinned %}★{% else %}☆{% endif %}
+                </button>
+            </form>
+            <form method="post" action="{% url 'notes:note_toggle_complete' note.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="icon-btn" title="{% if note.is_completed %}Вернуть в работу{% else %}Отметить выполненным{% endif %}">
+                    {% if note.is_completed %}↺{% else %}✓{% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <h3 class="sticky-title">
+        <a href="{% url 'notes:note_detail' note.pk %}">{{ note.title }}</a>
+    </h3>
+
+    <p class="sticky-excerpt">{{ note.content|truncatechars:140 }}</p>
+
+    <div class="sticky-meta">
+        {% if note.group %}
+            <a href="{% url 'notes:group_detail' note.group.pk %}" class="meta-chip accent-{{ note.group.accent_color }}">
+                {{ note.group.name }}
+            </a>
+        {% else %}
+            <span class="meta-chip meta-chip-muted">Без группы</span>
+        {% endif %}
+
+        {% if note.due_date %}
+            <span class="meta-date {% if note.is_overdue %}is-overdue{% endif %}">
+                До {{ note.due_date|date:"d.m.Y" }}
+            </span>
+        {% endif %}
+    </div>
+
+    <div class="sticky-footer">
+        <a href="{% url 'notes:note_detail' note.pk %}" class="card-link">Подробнее</a>
+        <a href="{% url 'notes:note_update' note.pk %}" class="card-link">Изменить</a>
+        <a href="{% url 'notes:note_delete' note.pk %}" class="card-link card-link-danger">Удалить</a>
+    </div>
+</article>
