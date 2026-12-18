@@ -56,7 +56,7 @@
             <dd>
                 {% if note.due_date %}
                     <span class="{% if note.is_overdue %}text-danger{% endif %}">
-                        {{ note.due_date|date:"d.m.Y" }}
+                        {{ note.due_date|date:"d/m/Y" }}
                         {% if note.is_overdue %}(просрочено){% endif %}
                     </span>
                 {% else %}
@@ -67,12 +67,12 @@
 
         <div class="detail-meta-item">
             <dt>Создан</dt>
-            <dd>{{ note.created_at|date:"d.m.Y H:i" }}</dd>
+            <dd>{{ note.created_at|date:"d/m/Y H:i" }}</dd>
         </div>
 
         <div class="detail-meta-item">
             <dt>Обновлён</dt>
-            <dd>{{ note.updated_at|date:"d.m.Y H:i" }}</dd>
+            <dd>{{ note.updated_at|date:"d/m/Y H:i" }}</dd>
         </div>
     </dl>
 

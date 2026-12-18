@@ -1,4 +1,4 @@
-"""Формы с серверной валидацией для стикеров и групп."""
+"""№26. Создание и обработка форм групп и стикеров."""
 
 from django import forms
 from django.utils import timezone
@@ -32,6 +32,7 @@ class NoteGroupForm(forms.ModelForm):
             ),
         }
 
+    # №27. Валидация названия и порядка группы
     def clean_name(self):
         name = (self.cleaned_data.get("name") or "").strip()
         if len(name) < 2:
@@ -39,10 +40,12 @@ class NoteGroupForm(forms.ModelForm):
                 "Название группы должно содержать не менее 2 символов."
             )
 
-        duplicate_qs = NoteGroup.objects.filter(name__iexact=name)
+        # SQLite сравнивает кириллицу с учётом регистра даже при iexact.
+        names = NoteGroup.objects.filter(owner_id=self.instance.owner_id).values_list("name", flat=True)
         if self.instance.pk:
-            duplicate_qs = duplicate_qs.exclude(pk=self.instance.pk)
-        if duplicate_qs.exists():
+            names = names.exclude(pk=self.instance.pk)
+        folded_name = name.casefold()
+        if any(existing.casefold() == folded_name for existing in names.iterator()):
             raise forms.ValidationError(
                 "Группа с таким названием уже существует. Придумайте другое имя."
             )
@@ -92,8 +95,8 @@ class StickyNoteForm(forms.ModelForm):
             "color": forms.Select(attrs={"class": "form-select"}),
             "priority": forms.Select(attrs={"class": "form-select"}),
             "due_date": forms.DateInput(
-                attrs={"type": "date", "class": "form-input"},
-                format="%Y-%m-%d",
+                attrs={"class": "form-input", "placeholder": "ДД/ММ/ГГГГ"},
+                format="%d/%m/%Y",
             ),
             "is_pinned": forms.CheckboxInput(attrs={"class": "form-checkbox"}),
             "is_completed": forms.CheckboxInput(attrs={"class": "form-checkbox"}),
@@ -101,9 +104,11 @@ class StickyNoteForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["group"].queryset = NoteGroup.objects.filter(owner_id=self.instance.owner_id)
         self.fields["group"].empty_label = "— Без группы (на общей доске) —"
-        self.fields["due_date"].input_formats = ["%Y-%m-%d"]
+        self.fields["due_date"].input_formats = ["%d/%m/%Y", "%Y-%m-%d"]
 
+    # №27. Валидация заголовка, текста и срока выполнения
     def clean_title(self):
         title = (self.cleaned_data.get("title") or "").strip()
         if len(title) < 3:

@@ -1,0 +1,90 @@
+/* Основные цвета сайта и кнопок */
+:root {
+    --bg-board: #f5f1e8;
+    --bg-dot: #dfd8c8;
+    --surface: #ffffff;
+    --surface-soft: #faf8f3;
+    --text-main: #23211d;
+    --text-muted: #656056;
+    --border-soft: #e2dbcd;
+    --primary: #2d5a4c;
+    --primary-hover: #21453a;
+    --danger: #c0392b;
+    --danger-hover: #a12d21;
+}
+
+/* Цветовые акценты групп */
+.accent-amber { background: #e69d2a; color: #ffffff; }
+.accent-coral { background: #df6452; color: #ffffff; }
+.accent-mint { background: #369b75; color: #ffffff; }
+.accent-sky { background: #3c82c4; color: #ffffff; }
+.accent-lavender { background: #7f63bf; color: #ffffff; }
+.accent-slate { background: #5c6670; color: #ffffff; }
+
+.accent-border-amber { border-top-color: #e69d2a; }
+.accent-border-coral { border-top-color: #df6452; }
+.accent-border-mint { border-top-color: #369b75; }
+.accent-border-sky { border-top-color: #3c82c4; }
+.accent-border-lavender { border-top-color: #7f63bf; }
+.accent-border-slate { border-top-color: #5c6670; }
+
+/* Цвета листиков */
+.sticky-yellow {
+    background: linear-gradient(180deg, #fff59d 0%, #fff082 100%);
+    border: 1px solid #ebd75b;
+}
+
+.sticky-pink {
+    background: linear-gradient(180deg, #ffd6e0 0%, #ffc4d4 100%);
+    border: 1px solid #eca4b8;
+}
+
+.sticky-mint {
+    background: linear-gradient(180deg, #d3f8e2 0%, #bef0d3 100%);
+    border: 1px solid #96d8b2;
+}
+
+.sticky-blue {
+    background: linear-gradient(180deg, #d6ecff 0%, #c2e2ff 100%);
+    border: 1px solid #9bc5ea;
+}
+
+.sticky-lavender {
+    background: linear-gradient(180deg, #e8ddff 0%, #dacbff 100%);
+    border: 1px solid #bda6eb;
+}
+
+.sticky-peach {
+    background: linear-gradient(180deg, #ffe2c6 0%, #ffd3ac 100%);
+    border: 1px solid #eab384;
+}
+
+.priority-high {
+    background: rgba(192, 57, 43, 0.16);
+    color: #8c2217;
+}
+
+.priority-medium {
+    background: rgba(212, 130, 15, 0.18);
+    color: #7c4c07;
+}
+
+.priority-low {
+    background: rgba(45, 90, 76, 0.15);
+    color: #1f4f3f;
+}
+
+.badge-pin {
+    background: #23211d;
+    color: #fff6b8;
+}
+
+.badge-done {
+    background: #2d5a4c;
+    color: #ffffff;
+}
+
+.badge-active {
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--text-main);
+}

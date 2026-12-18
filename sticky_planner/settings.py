@@ -1,4 +1,4 @@
-"""Настройки Django-проекта sticky_planner."""
+"""№17. Настройка проекта Django — приложения, база данных и язык."""
 
 from pathlib import Path
 import os
@@ -85,3 +85,8 @@ USE_TZ = True
 STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# №28. Переходы между личной доской и страницей входа
+LOGIN_URL = "notes:login"
+LOGIN_REDIRECT_URL = "notes:board"
+LOGOUT_REDIRECT_URL = "notes:login"

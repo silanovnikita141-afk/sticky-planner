@@ -2,7 +2,8 @@
 
 from datetime import timedelta
 
-from django.core.management.base import BaseCommand
+from django.contrib.auth import get_user_model
+from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from notes.models import NoteGroup, StickyNote
@@ -11,7 +12,13 @@ from notes.models import NoteGroup, StickyNote
 class Command(BaseCommand):
     help = "Заполняет базу данных примерами групп и стикеров для демонстрации."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--username", required=True, help="Логин владельца доски")
+
     def handle(self, *args, **options):
+        owner = get_user_model().objects.filter(username=options["username"]).first()
+        if owner is None:
+            raise CommandError("Сначала зарегистрируйте пользователя на сайте.")
         today = timezone.localdate()
 
         groups_data = [
@@ -45,6 +52,7 @@ class Command(BaseCommand):
         created_groups = 0
         for item in groups_data:
             group, created = NoteGroup.objects.get_or_create(
+                owner=owner,
                 name=item["name"],
                 defaults={
                     "description": item["description"],
@@ -132,6 +140,7 @@ class Command(BaseCommand):
         created_notes = 0
         for item in notes_data:
             _, created = StickyNote.objects.get_or_create(
+                owner=owner,
                 title=item["title"],
                 defaults=item,
             )

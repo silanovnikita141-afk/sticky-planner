@@ -1,17 +1,6 @@
-/* Листик — стиль доски со стикерами */
+/* №22. Оформление сайта — цвета, типографика и расположение элементов */
 
 :root {
-    --bg-board: #f5f1e8;
-    --bg-dot: #dfd8c8;
-    --surface: #ffffff;
-    --surface-soft: #faf8f3;
-    --text-main: #23211d;
-    --text-muted: #656056;
-    --border-soft: #e2dbcd;
-    --primary: #2d5a4c;
-    --primary-hover: #21453a;
-    --danger: #c0392b;
-    --danger-hover: #a12d21;
     --shadow-sm: 0 2px 6px rgba(35, 33, 29, 0.07);
     --shadow-card: 0 8px 18px rgba(35, 33, 29, 0.10), 0 2px 4px rgba(35, 33, 29, 0.06);
     --shadow-card-hover: 0 14px 26px rgba(35, 33, 29, 0.14), 0 4px 8px rgba(35, 33, 29, 0.08);
@@ -151,6 +140,46 @@ a {
     display: flex;
     align-items: center;
     gap: 10px;
+}
+
+/* №28. Вход, регистрация и выход */
+.account-menu {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.form-card.account-card {
+    max-width: 440px;
+    margin: 4vh auto;
+}
+
+.account-card h1 {
+    padding-bottom: 12px;
+}
+
+.account-card p {
+    text-align: center;
+    margin-bottom: 0;
+}
+
+.account-help,
+.account-card .errorlist {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.account-help ul,
+.account-card .errorlist {
+    padding-left: 18px;
+    margin-bottom: 0;
+}
+
+.account-card .errorlist {
+    color: var(--danger);
 }
 
 /* Кнопки */
@@ -338,6 +367,7 @@ a {
     align-items: center;
 }
 
+.account-card input,
 .form-input,
 .form-select,
 .form-textarea {
@@ -358,6 +388,7 @@ a {
     flex: 1 1 160px;
 }
 
+.account-card input:focus,
 .form-input:focus,
 .form-select:focus,
 .form-textarea:focus {
@@ -475,25 +506,10 @@ a {
     font-style: italic;
 }
 
-/* Цветовые акценты групп */
-.accent-amber { background: #e69d2a; color: #ffffff; }
-.accent-coral { background: #df6452; color: #ffffff; }
-.accent-mint { background: #369b75; color: #ffffff; }
-.accent-sky { background: #3c82c4; color: #ffffff; }
-.accent-lavender { background: #7f63bf; color: #ffffff; }
-.accent-slate { background: #5c6670; color: #ffffff; }
-
-.accent-border-amber { border-top-color: #e69d2a; }
-.accent-border-coral { border-top-color: #df6452; }
-.accent-border-mint { border-top-color: #369b75; }
-.accent-border-sky { border-top-color: #3c82c4; }
-.accent-border-lavender { border-top-color: #7f63bf; }
-.accent-border-slate { border-top-color: #5c6670; }
-
 /* Сетка стикеров */
 .sticky-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr));
     gap: 22px;
     margin-top: 12px;
 }
@@ -503,23 +519,16 @@ a {
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 235px;
+    min-height: 250px;
+    overflow-wrap: anywhere;
     padding: 22px 18px 14px;
-    border-radius: 4px 4px 16px 4px;
+    --card-radius: 6px 6px 16px 6px;
+    border-radius: var(--card-radius);
     box-shadow: var(--shadow-card);
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.sticky-card:nth-child(odd) {
-    transform: rotate(-0.6deg);
-}
-
-.sticky-card:nth-child(even) {
-    transform: rotate(0.6deg);
+    transition: box-shadow 0.18s ease;
 }
 
 .sticky-card:hover {
-    transform: translateY(-4px) rotate(0deg);
     box-shadow: var(--shadow-card-hover);
 }
 
@@ -551,37 +560,6 @@ a {
     top: -11px;
 }
 
-/* Цвета листиков */
-.sticky-yellow {
-    background: linear-gradient(180deg, #fff59d 0%, #fff082 100%);
-    border: 1px solid #ebd75b;
-}
-
-.sticky-pink {
-    background: linear-gradient(180deg, #ffd6e0 0%, #ffc4d4 100%);
-    border: 1px solid #eca4b8;
-}
-
-.sticky-mint {
-    background: linear-gradient(180deg, #d3f8e2 0%, #bef0d3 100%);
-    border: 1px solid #96d8b2;
-}
-
-.sticky-blue {
-    background: linear-gradient(180deg, #d6ecff 0%, #c2e2ff 100%);
-    border: 1px solid #9bc5ea;
-}
-
-.sticky-lavender {
-    background: linear-gradient(180deg, #e8ddff 0%, #dacbff 100%);
-    border: 1px solid #bda6eb;
-}
-
-.sticky-peach {
-    background: linear-gradient(180deg, #ffe2c6 0%, #ffd3ac 100%);
-    border: 1px solid #eab384;
-}
-
 .sticky-top {
     display: flex;
     justify-content: space-between;
@@ -603,36 +581,6 @@ a {
     font-size: 0.74rem;
     font-weight: 700;
     background: rgba(255, 255, 255, 0.65);
-    color: var(--text-main);
-}
-
-.priority-high {
-    background: rgba(192, 57, 43, 0.16);
-    color: #8c2217;
-}
-
-.priority-medium {
-    background: rgba(212, 130, 15, 0.18);
-    color: #7c4c07;
-}
-
-.priority-low {
-    background: rgba(45, 90, 76, 0.15);
-    color: #1f4f3f;
-}
-
-.badge-pin {
-    background: #23211d;
-    color: #fff6b8;
-}
-
-.badge-done {
-    background: #2d5a4c;
-    color: #ffffff;
-}
-
-.badge-active {
-    background: rgba(255, 255, 255, 0.78);
     color: var(--text-main);
 }
 
@@ -719,6 +667,7 @@ a {
 
 .sticky-footer {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 10px;
     padding-top: 10px;
@@ -893,6 +842,20 @@ a {
     gap: 16px;
 }
 
+.date-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.date-field .form-input {
+    min-width: 0;
+}
+
+.date-field button[hidden] {
+    display: none;
+}
+
 .form-field label {
     display: block;
     font-weight: 600;
@@ -960,6 +923,7 @@ a {
 }
 
 .group-card {
+    position: relative;
     background: var(--surface);
     border: 1px solid var(--border-soft);
     border-top-width: 5px;
@@ -982,12 +946,28 @@ a {
     font-size: 1.2rem;
 }
 
-.group-card-head h2 a {
+.group-card-link {
     text-decoration: none;
 }
 
-.group-card-head h2 a:hover {
+/* Ссылка заголовка закрывает карточку. Остальные действия лежат поверх неё. */
+.sticky-title a::after,
+.group-card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--card-radius, var(--radius-md));
+    z-index: 1;
+}
+
+.group-card-link:hover {
     text-decoration: underline;
+}
+
+.sticky-title a:focus-visible::after,
+.group-card-link:focus-visible::after {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
 }
 
 .group-card-desc {
@@ -1011,6 +991,14 @@ a {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+}
+
+.sticky-quick-actions button,
+.sticky-meta a,
+.sticky-footer a,
+.group-card-actions a {
+    position: relative;
+    z-index: 2;
 }
 
 .group-hero {
@@ -1109,10 +1097,5 @@ a {
 
     .detail-sheet {
         padding: 24px 18px 20px;
-    }
-
-    .sticky-card:nth-child(odd),
-    .sticky-card:nth-child(even) {
-        transform: none;
     }
 }

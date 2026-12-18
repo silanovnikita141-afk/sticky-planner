@@ -68,8 +68,12 @@
             </div>
 
             <div class="form-field {% if form.due_date.errors %}has-error{% endif %}">
-                <label for="{{ form.due_date.id_for_label }}">{{ form.due_date.label }}</label>
-                {{ form.due_date }}
+                <label for="{{ form.due_date.id_for_label }}">{{ form.due_date.label }} (ДД/ММ/ГГГГ)</label>
+                <div class="date-field">
+                    {{ form.due_date }}
+                    <input type="date" id="calendar" class="sr-only" tabindex="-1" aria-hidden="true">
+                    <button type="button" class="btn btn-secondary" id="open-calendar" hidden>Календарь</button>
+                </div>
                 {% for error in form.due_date.errors %}
                     <p class="field-error">{{ error }}</p>
                 {% endfor %}
@@ -98,4 +102,19 @@
         </div>
     </form>
 </section>
+<script>
+    const deadline = document.getElementById("{{ form.due_date.id_for_label }}");
+    const calendar = document.getElementById("calendar");
+    const openCalendar = document.getElementById("open-calendar");
+    if (calendar.showPicker) {
+        openCalendar.hidden = false;
+        openCalendar.addEventListener("click", () => {
+            calendar.value = deadline.value.split("/").reverse().join("-");
+            calendar.showPicker();
+        });
+        calendar.addEventListener("change", () => {
+            deadline.value = calendar.value.split("-").reverse().join("/");
+        });
+    }
+</script>
 {% endblock %}

@@ -1,3 +1,5 @@
+"""№18. Создание и настройка приложения notes."""
+
 from django.apps import AppConfig
 
 

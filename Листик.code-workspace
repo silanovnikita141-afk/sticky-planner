@@ -1,0 +1,17 @@
+{
+    "folders": [
+        { "name": "Код", "path": "notes" },
+        { "name": "Дизайн", "path": "notes/static/notes/css" },
+        { "name": "Цвета", "path": "notes/static/notes/colors" },
+        { "name": "База данных — миграции", "path": "notes/migrations" },
+        { "name": "Страницы сайта", "path": "notes/templates/notes" },
+        { "name": "Все папки проекта", "path": "." }
+    ],
+    "settings": {
+        "files.exclude": {
+            "**/__pycache__": true,
+            "**/.venv": true
+        },
+        "explorer.compactFolders": false
+    }
+}

@@ -1,21 +1,29 @@
-"""Регистрация моделей в административной панели Django."""
+"""№25. Админ-панель — управление группами и стикерами."""
 
 from django.contrib import admin
 from .models import NoteGroup, StickyNote
 
 
+class BoardAdmin(admin.ModelAdmin):
+    """№29. В админ-панели действуют разрешения Django на модели."""
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("owner",) if obj else ()
+
+
 @admin.register(NoteGroup)
-class NoteGroupAdmin(admin.ModelAdmin):
-    list_display = ("name", "accent_color", "position", "created_at")
+class NoteGroupAdmin(BoardAdmin):
+    list_display = ("name", "owner", "accent_color", "position", "created_at")
     list_editable = ("position",)
     search_fields = ("name", "description")
     ordering = ("position", "name")
 
 
 @admin.register(StickyNote)
-class StickyNoteAdmin(admin.ModelAdmin):
+class StickyNoteAdmin(BoardAdmin):
     list_display = (
         "title",
+        "owner",
         "group",
         "color",
         "priority",

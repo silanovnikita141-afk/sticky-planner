@@ -1,11 +1,18 @@
-"""Маршруты приложения notes."""
+"""№19. Настройка URL и обработка запросов к доске, группам и стикерам."""
 
+from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 from . import views
 
 app_name = "notes"
 
 urlpatterns = [
+    # №28. Регистрация, вход и выход
+    path("register/", views.register, name="register"),
+    path("login/", LoginView.as_view(
+        template_name="notes/account.html", redirect_authenticated_user=True,
+    ), name="login"),
+    path("logout/", LogoutView.as_view(), name="logout"),
     # Главная доска стикеров и поиск
     path("", views.board_view, name="board"),
     # CRUD и быстрые действия для стикеров

@@ -1,11 +1,14 @@
 {% load static %}
+{# №21. Общий HTML-шаблон сайта с динамическим содержимым страниц #}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Листик — планировщик задач со стикерами{% endblock %}</title>
+    {# №22. Подключение CSS #}
     <link rel="stylesheet" href="{% static 'notes/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'notes/colors/palette.css' %}">
 </head>
 <body>
     <header class="site-header">
@@ -18,6 +21,7 @@
                 </span>
             </a>
 
+            {% if user.is_authenticated %}
             <nav class="main-nav" aria-label="Основная навигация">
                 <a href="{% url 'notes:board' %}" class="nav-link {% if request.resolver_match.url_name == 'board' %}is-active{% endif %}">
                     Доска
@@ -31,6 +35,12 @@
                 <a href="{% url 'notes:group_create' %}" class="btn btn-secondary">+ Группа</a>
                 <a href="{% url 'notes:note_create' %}" class="btn btn-primary">+ Новый стикер</a>
             </div>
+            <form method="post" action="{% url 'notes:logout' %}" class="account-menu">
+                {% csrf_token %}
+                <strong>{{ user.username }}</strong>
+                <button class="btn btn-ghost" type="submit">Выйти</button>
+            </form>
+            {% endif %}
         </div>
     </header>
 
@@ -51,7 +61,9 @@
     <footer class="site-footer">
         <div class="container footer-inner">
             <span>Листик — планировщик задач со стикерами на Python &amp; Django</span>
-            <a href="/admin/" class="footer-link">Админ-панель</a>
+            {% if user.is_staff %}
+                <a href="{% url 'admin:index' %}" class="footer-link">Админ-панель</a>
+            {% endif %}
         </div>
     </footer>
 </body>

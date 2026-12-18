@@ -47,7 +47,7 @@
 
         {% if note.due_date %}
             <span class="meta-date {% if note.is_overdue %}is-overdue{% endif %}">
-                До {{ note.due_date|date:"d.m.Y" }}
+                До {{ note.due_date|date:"d/m/Y" }}
             </span>
         {% endif %}
     </div>

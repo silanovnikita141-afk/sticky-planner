@@ -1,0 +1,32 @@
+{% extends "notes/base.html" %}
+
+{% block title %}{% if registering %}Регистрация{% else %}Вход{% endif %} — Листик{% endblock %}
+
+{% block content %}
+<section class="form-card account-card">
+    <h1>{% if registering %}Регистрация{% else %}Вход на доску{% endif %}</h1>
+    <form method="post" class="styled-form">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="form-field">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+                {% if field.help_text %}
+                    <div class="account-help" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button class="btn btn-primary" type="submit">
+            {% if registering %}Создать аккаунт{% else %}Войти{% endif %}
+        </button>
+    </form>
+    {% if registering %}
+        <p>Уже есть аккаунт? <a href="{% url 'notes:login' %}">Войти</a></p>
+    {% else %}
+        <p>Впервые здесь? <a href="{% url 'notes:register' %}">Зарегистрироваться</a></p>
+    {% endif %}
+</section>
+{% endblock %}

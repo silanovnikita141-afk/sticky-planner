@@ -11,12 +11,20 @@ venv/
 env/
 
 # Django
-db.sqlite3
-db.sqlite3-journal
+*.sqlite3*
 media/
 staticfiles/
 *.log
 local_settings.py
+
+# Local archives and secrets
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+.env
+.env.*
 
 # IDE / OS
 .vscode/

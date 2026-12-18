@@ -1,5 +1,7 @@
-"""Модели данных для планировщика задач со стикерами."""
+"""№23. Модели данных — группы, стикеры и связь между ними."""
 
+from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -17,7 +19,12 @@ class NoteGroup(models.Model):
         ("slate", "Графитовый"),
     ]
 
-    name = models.CharField("Название группы", max_length=80, unique=True)
+    # №29. Пустой владелец возможен у записей старой общей доски.
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True,
+        related_name="note_groups", verbose_name="Владелец",
+    )
+    name = models.CharField("Название группы", max_length=80)
     description = models.TextField("Описание", max_length=300, blank=True)
     accent_color = models.CharField(
         "Цвет акцента",
@@ -29,6 +36,9 @@ class NoteGroup(models.Model):
     created_at = models.DateTimeField("Создана", auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "name"], name="unique_group_per_owner"),
+        ]
         ordering = ["position", "name"]
         verbose_name = "Группа стикеров"
         verbose_name_plural = "Группы стикеров"
@@ -58,6 +68,11 @@ class StickyNote(models.Model):
         ("high", "Высокий"),
     ]
 
+    # №29. Пустой владелец возможен у записей старой общей доски.
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True,
+        related_name="sticky_notes", verbose_name="Владелец",
+    )
     title = models.CharField("Заголовок", max_length=120)
     content = models.TextField("Текст задачи", max_length=2000)
     group = models.ForeignKey(
@@ -96,6 +111,11 @@ class StickyNote(models.Model):
 
     def get_absolute_url(self) -> str:
         return reverse("notes:note_detail", kwargs={"pk": self.pk})
+
+    def clean(self):
+        super().clean()
+        if self.group_id and self.group.owner_id != self.owner_id:
+            raise ValidationError({"group": "Выберите группу владельца стикера."})
 
     @property
     def is_overdue(self) -> bool:

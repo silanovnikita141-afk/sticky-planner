@@ -1,6 +1,9 @@
 """Представления (views) для планировщика задач со стикерами."""
 
 from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -8,6 +11,17 @@ from django.views.decorators.http import require_POST
 
 from .forms import NoteGroupForm, StickyNoteForm
 from .models import NoteGroup, StickyNote
+
+
+# №28. Регистрация и автоматический вход на личную доску
+def register(request):
+    if request.user.is_authenticated:
+        return redirect("notes:board")
+    form = UserCreationForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        login(request, form.save())
+        return redirect("notes:board")
+    return render(request, "notes/account.html", {"form": form, "registering": True})
 
 
 def _safe_redirect(request, fallback_url_name: str, **kwargs):
@@ -22,9 +36,11 @@ def _safe_redirect(request, fallback_url_name: str, **kwargs):
     return redirect(fallback_url_name, **kwargs)
 
 
+# region №20. Функциональные представления — доска, поиск и фильтры
+@login_required
 def board_view(request):
     """Главная страница: доска стикеров с группами, поиском и фильтрами."""
-    notes_qs = StickyNote.objects.select_related("group").all()
+    notes_qs = request.user.sticky_notes.select_related("group").all()
 
     search_query = request.GET.get("q", "").strip()
     group_filter = request.GET.get("group", "").strip()
@@ -73,7 +89,7 @@ def board_view(request):
     filtered_notes = list(notes_qs)
 
     groups = list(
-        NoteGroup.objects.annotate(
+        request.user.note_groups.annotate(
             total_notes=Count("notes"),
             active_notes=Count("notes", filter=Q(notes__is_completed=False)),
         )
@@ -99,13 +115,14 @@ def board_view(request):
         if group_notes or (not has_active_filters) or (selected_group_id == group.id):
             grouped_sections.append({"group": group, "notes": group_notes})
 
-    all_notes_stats = StickyNote.objects.aggregate(
+    all_notes_stats = request.user.sticky_notes.aggregate(
         total=Count("id"),
         active=Count("id", filter=Q(is_completed=False)),
         completed=Count("id", filter=Q(is_completed=True)),
         pinned=Count("id", filter=Q(is_pinned=True)),
     )
 
+    # №22. Контекст для шаблона доски
     context = {
         "notes": filtered_notes,
         "groups": groups,
@@ -126,10 +143,15 @@ def board_view(request):
     return render(request, "notes/board.html", context)
 
 
+# endregion
+
+
+# region №24. CRUD стикеров — просмотр, создание, изменение и удаление
+@login_required
 def note_detail(request, pk: int):
     """Отдельная страница с подробной информацией об одном стикере."""
-    note = get_object_or_404(StickyNote.objects.select_related("group"), pk=pk)
-    all_groups = NoteGroup.objects.all()
+    note = get_object_or_404(request.user.sticky_notes.select_related("group"), pk=pk)
+    all_groups = request.user.note_groups.all()
     return render(
         request,
         "notes/note_detail.html",
@@ -137,17 +159,19 @@ def note_detail(request, pk: int):
     )
 
 
+@login_required
 def note_create(request):
     """Создание нового стикера."""
+    note = StickyNote(owner=request.user)
     initial = {}
     group_param = request.GET.get("group", "").strip()
     if group_param.isdigit():
-        group_obj = NoteGroup.objects.filter(pk=int(group_param)).first()
+        group_obj = request.user.note_groups.filter(pk=int(group_param)).first()
         if group_obj:
             initial["group"] = group_obj
 
     if request.method == "POST":
-        form = StickyNoteForm(request.POST)
+        form = StickyNoteForm(request.POST, instance=note)
         if form.is_valid():
             note = form.save()
             messages.success(
@@ -155,7 +179,7 @@ def note_create(request):
             )
             return redirect("notes:note_detail", pk=note.pk)
     else:
-        form = StickyNoteForm(initial=initial)
+        form = StickyNoteForm(instance=note, initial=initial)
 
     return render(
         request,
@@ -169,9 +193,10 @@ def note_create(request):
     )
 
 
+@login_required
 def note_update(request, pk: int):
     """Редактирование существующего стикера."""
-    note = get_object_or_404(StickyNote, pk=pk)
+    note = get_object_or_404(request.user.sticky_notes, pk=pk)
     if request.method == "POST":
         form = StickyNoteForm(request.POST, instance=note)
         if form.is_valid():
@@ -194,9 +219,10 @@ def note_update(request, pk: int):
     )
 
 
+@login_required
 def note_delete(request, pk: int):
     """Удаление стикера с подтверждением."""
-    note = get_object_or_404(StickyNote.objects.select_related("group"), pk=pk)
+    note = get_object_or_404(request.user.sticky_notes.select_related("group"), pk=pk)
     if request.method == "POST":
         title = note.title
         note.delete()
@@ -206,10 +232,15 @@ def note_delete(request, pk: int):
     return render(request, "notes/note_confirm_delete.html", {"note": note})
 
 
+# endregion
+
+
+# region №24. Быстрые действия — выполнение, закрепление и перенос
+@login_required
 @require_POST
 def note_toggle_complete(request, pk: int):
     """Быстрое переключение статуса выполнения стикера."""
-    note = get_object_or_404(StickyNote, pk=pk)
+    note = get_object_or_404(request.user.sticky_notes, pk=pk)
     note.is_completed = not note.is_completed
     note.save(update_fields=["is_completed", "updated_at"])
     status_text = "отмечен как выполненный" if note.is_completed else "возвращён в работу"
@@ -217,10 +248,11 @@ def note_toggle_complete(request, pk: int):
     return _safe_redirect(request, "notes:board")
 
 
+@login_required
 @require_POST
 def note_toggle_pin(request, pk: int):
     """Быстрое закрепление или открепление стикера сверху."""
-    note = get_object_or_404(StickyNote, pk=pk)
+    note = get_object_or_404(request.user.sticky_notes, pk=pk)
     note.is_pinned = not note.is_pinned
     note.save(update_fields=["is_pinned", "updated_at"])
     pin_text = "закреплён сверху" if note.is_pinned else "откреплён"
@@ -228,35 +260,43 @@ def note_toggle_pin(request, pk: int):
     return _safe_redirect(request, "notes:board")
 
 
+@login_required
 @require_POST
 def note_move_group(request, pk: int):
     """Перемещение стикера в другую группу (или снятие с группы)."""
-    note = get_object_or_404(StickyNote, pk=pk)
+    note = get_object_or_404(request.user.sticky_notes, pk=pk)
     group_id = request.POST.get("group_id", "").strip()
 
     if not group_id:
         note.group = None
         note.save(update_fields=["group", "updated_at"])
         messages.info(request, f"Стикер «{note.title}» перенесён в раздел «Без группы».")
-    else:
-        target_group = get_object_or_404(NoteGroup, pk=group_id)
+    elif group_id.isdecimal():
+        target_group = get_object_or_404(request.user.note_groups, pk=group_id)
         note.group = target_group
         note.save(update_fields=["group", "updated_at"])
         messages.success(
             request,
             f"Стикер «{note.title}» перемещён в группу «{target_group.name}».",
         )
+    else:
+        messages.error(request, "Выберите группу из списка.")
     return _safe_redirect(request, "notes:note_detail", pk=note.pk)
 
 
+# endregion
+
+
+# region №24. CRUD групп — список, просмотр, создание, изменение и удаление
+@login_required
 def group_list(request):
     """Список всех групп стикеров."""
-    groups = NoteGroup.objects.annotate(
+    groups = request.user.note_groups.annotate(
         total_notes=Count("notes"),
         active_notes=Count("notes", filter=Q(notes__is_completed=False)),
         completed_notes=Count("notes", filter=Q(notes__is_completed=True)),
     )
-    ungrouped_count = StickyNote.objects.filter(group__isnull=True).count()
+    ungrouped_count = request.user.sticky_notes.filter(group__isnull=True).count()
     return render(
         request,
         "notes/group_list.html",
@@ -264,9 +304,10 @@ def group_list(request):
     )
 
 
+@login_required
 def group_detail(request, pk: int):
     """Подробная страница группы со всеми её стикерами и локальным поиском."""
-    group = get_object_or_404(NoteGroup, pk=pk)
+    group = get_object_or_404(request.user.note_groups, pk=pk)
     search_query = request.GET.get("q", "").strip()
     status_filter = request.GET.get("status", "").strip()
 
@@ -288,23 +329,25 @@ def group_detail(request, pk: int):
         {
             "group": group,
             "notes": notes_qs,
-            "all_groups": NoteGroup.objects.all(),
+            "all_groups": request.user.note_groups.all(),
             "search_query": search_query,
             "status_filter": status_filter,
         },
     )
 
 
+@login_required
 def group_create(request):
     """Создание новой группы стикеров."""
+    group = NoteGroup(owner=request.user)
     if request.method == "POST":
-        form = NoteGroupForm(request.POST)
+        form = NoteGroupForm(request.POST, instance=group)
         if form.is_valid():
             group = form.save()
             messages.success(request, f"Группа «{group.name}» создана.")
             return redirect("notes:group_detail", pk=group.pk)
     else:
-        form = NoteGroupForm()
+        form = NoteGroupForm(instance=group)
 
     return render(
         request,
@@ -318,9 +361,10 @@ def group_create(request):
     )
 
 
+@login_required
 def group_update(request, pk: int):
     """Редактирование / переименование группы."""
-    group = get_object_or_404(NoteGroup, pk=pk)
+    group = get_object_or_404(request.user.note_groups, pk=pk)
     if request.method == "POST":
         form = NoteGroupForm(request.POST, instance=group)
         if form.is_valid():
@@ -343,9 +387,10 @@ def group_update(request, pk: int):
     )
 
 
+@login_required
 def group_delete(request, pk: int):
     """Удаление группы (стикеры остаются на доске без группы)."""
-    group = get_object_or_404(NoteGroup, pk=pk)
+    group = get_object_or_404(request.user.note_groups, pk=pk)
     notes_count = group.notes.count()
     if request.method == "POST":
         name = group.name
@@ -361,3 +406,4 @@ def group_delete(request, pk: int):
         "notes/group_confirm_delete.html",
         {"group": group, "notes_count": notes_count},
     )
+# endregion
